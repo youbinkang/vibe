@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI 성격 유형 테스트</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 시작 화면 */
+        .start-screen {
+            text-align: center;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .start-screen h1 {
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .start-screen p {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .start-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .start-button:active {
+            transform: translateY(0);
+        }
+
+        /* 질문 화면 */
+        .question-screen {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .progress-container {
+            margin-bottom: 30px;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .question-card {
+            margin-bottom: 30px;
+        }
+
+        .question-text {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: 600;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-button {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 16px;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .option-button:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: translateX(5px);
+        }
+
+        .option-button:active {
+            transform: translateX(5px) scale(0.98);
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .nav-button {
+            background: #e0e0e0;
+            color: #666;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-button:hover {
+            background: #d0d0d0;
+        }
+
+        .nav-button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .nav-button.hidden {
+            visibility: hidden;
+        }
+
+        /* 결과 화면 */
+        .result-screen {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .result-screen h2 {
+            font-size: 24px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .mbti-type {
+            font-size: 64px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            letter-spacing: 8px;
+        }
+
+        .type-name {
+            font-size: 28px;
+            color: #333;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+
+        .scores-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .score-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .score-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .score-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .score-bar-fill {
+            position: absolute;
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.5s ease;
+        }
+
+        .score-bar-fill.left {
+            left: 0;
+        }
+
+        .score-bar-fill.right {
+            right: 0;
+        }
+
+        .description {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: left;
+            margin-bottom: 30px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .description h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .description p {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .description ul {
+            color: #666;
+            line-height: 1.8;
+            padding-left: 20px;
+        }
+
+        .description li {
+            margin-bottom: 8px;
+        }
+
+        .restart-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .restart-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        /* 애니메이션 */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 반응형 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .start-screen h1 {
+                font-size: 28px;
+            }
+
+            .question-text {
+                font-size: 18px;
+            }
+
+            .mbti-type {
+                font-size: 48px;
+                letter-spacing: 4px;
+            }
+
+            .type-name {
+                font-size: 22px;
+            }
+
+            .scores-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 시작 화면 -->
+        <div class="start-screen" id="startScreen">
+            <h1>🧠 MBTI 성격 유형 테스트</h1>
+            <p>
+                10개의 질문으로 당신의 MBTI 성격 유형을 알아보세요.<br>
+                각 질문에서 자신에게 더 가까운 답변을 선택해주세요.
+            </p>
+            <button class="start-button" onclick="startTest()">시작하기</button>
+        </div>
+
+        <!-- 질문 화면 -->
+        <div class="question-screen" id="questionScreen">
+            <div class="progress-container">
+                <div class="progress-text">
+                    <span id="currentQuestion">1</span> / <span id="totalQuestions">10</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+            </div>
+
+            <div class="navigation-buttons">
+                <button class="nav-button" id="prevButton" onclick="prevQuestion()">이전</button>
+                <button class="nav-button hidden" id="nextButton">다음</button>
+            </div>
+        </div>
+
+        <!-- 결과 화면 -->
+        <div class="result-screen" id="resultScreen">
+            <h2>당신의 성격 유형은</h2>
+            <div class="mbti-type" id="mbtiType">INTJ</div>
+            <div class="type-name" id="typeName">전략가</div>
+
+            <div class="scores-container" id="scoresContainer"></div>
+
+            <div class="description" id="descriptionContainer"></div>
+
+            <button class="restart-button" onclick="restartTest()">다시 하기</button>
+        </div>
+    </div>
+
+    <script>
+        // MBTI 질문 데이터
+        const questions = [
+            // E/I (외향성 vs 내향성)
+            {
+                id: 1,
+                dimension: 'EI',
+                question: '주말에 에너지를 충전하는 방법은?',
+                optionA: { text: '친구들과 만나서 수다를 떨고 활동적으로 보낸다', score: 'E' },
+                optionB: { text: '집에서 혼자만의 시간을 가지며 조용히 보낸다', score: 'I' }
+            },
+            {
+                id: 2,
+                dimension: 'EI',
+                question: '낯선 사람들이 있는 모임에서 나는?',
+                optionA: { text: '먼저 다가가서 적극적으로 대화를 시작한다', score: 'E' },
+                optionB: { text: '누군가 먼저 말을 걸어주길 기다리는 편이다', score: 'I' }
+            },
+            {
+                id: 3,
+                dimension: 'EI',
+                question: '긴 회의나 모임 후에 나는?',
+                optionA: { text: '더 활기차고 에너지가 넘친다', score: 'E' },
+                optionB: { text: '피곤하고 혼자만의 시간이 필요하다', score: 'I' }
+            },
+            // S/N (감각 vs 직관)
+            {
+                id: 4,
+                dimension: 'SN',
+                question: '새로운 정보를 접할 때 나는?',
+                optionA: { text: '구체적인 사실과 세부사항에 집중한다', score: 'S' },
+                optionB: { text: '전체적인 의미와 가능성에 주목한다', score: 'N' }
+            },
+            {
+                id: 5,
+                dimension: 'SN',
+                question: '문제를 해결할 때 나는?',
+                optionA: { text: '검증된 방법과 실용적인 해결책을 선호한다', score: 'S' },
+                optionB: { text: '창의적이고 혁신적인 방법을 시도한다', score: 'N' }
+            },
+            {
+                id: 6,
+                dimension: 'SN',
+                question: '대화를 나눌 때 나는?',
+                optionA: { text: '구체적인 예시와 실제 경험을 이야기한다', score: 'S' },
+                optionB: { text: '추상적인 개념과 미래의 가능성을 이야기한다', score: 'N' }
+            },
+            // T/F (사고 vs 감정)
+            {
+                id: 7,
+                dimension: 'TF',
+                question: '중요한 결정을 내릴 때 나는?',
+                optionA: { text: '논리와 객관적 분석을 우선시한다', score: 'T' },
+                optionB: { text: '사람들의 감정과 관계를 우선 고려한다', score: 'F' }
+            },
+            {
+                id: 8,
+                dimension: 'TF',
+                question: '친구가 고민을 털어놓을 때 나는?',
+                optionA: { text: '문제 해결을 위한 구체적인 조언을 제공한다', score: 'T' },
+                optionB: { text: '공감하고 감정적으로 위로해준다', score: 'F' }
+            },
+            // J/P (판단 vs 인식)
+            {
+                id: 9,
+                dimension: 'JP',
+                question: '여행을 계획할 때 나는?',
+                optionA: { text: '미리 상세한 일정을 계획하고 예약한다', score: 'J' },
+                optionB: { text: '대략적인 계획만 세우고 즉흥적으로 결정한다', score: 'P' }
+            },
+            {
+                id: 10,
+                dimension: 'JP',
+                question: '과제나 업무 마감일이 있을 때 나는?',
+                optionA: { text: '미리미리 여유있게 완료한다', score: 'J' },
+                optionB: { text: '마감 직전에 집중해서 처리한다', score: 'P' }
+            }
+        ];
+
+        // MBTI 유형 설명 데이터
+        const mbtiDescriptions = {
+            'INTJ': {
+                name: '전략가',
+                description: '독립적이고 분석적인 사고의 소유자입니다. 논리적이고 체계적으로 계획을 세우며, 효율성을 중시합니다.',
+                traits: [
+                    '뛰어난 전략적 사고 능력',
+                    '독립적이고 자기주도적',
+                    '높은 기준과 완벽주의 성향',
+                    '혁신적인 아이디어 창출'
+                ]
+            },
+            'INTP': {
+                name: '논리학자',
+                description: '호기심 많고 혁신적인 사상가입니다. 논리적 분석을 즐기며, 지적 토론과 새로운 아이디어 탐구를 좋아합니다.',
+                traits: [
+                    '깊이 있는 분석적 사고',
+                    '창의적인 문제 해결 능력',
+                    '독립적이고 객관적',
+                    '지적 호기심이 왕성함'
+                ]
+            },
+            'ENTJ': {
+                name: '통솔자',
+                description: '타고난 리더십을 가진 추진력 있는 성격입니다. 목표 지향적이며, 효율적으로 팀을 이끌고 조직합니다.',
+                traits: [
+                    '강력한 리더십과 결단력',
+                    '전략적 사고와 계획 능력',
+                    '목표 지향적이고 야심찬',
+                    '효율성과 생산성 중시'
+                ]
+            },
+            'ENTP': {
+                name: '변론가',
+                description: '영리하고 호기심 많은 토론가입니다. 새로운 가능성을 탐구하며, 지적 도전을 즐깁니다.',
+                traits: [
+                    '뛰어난 논리력과 분석력',
+                    '창의적이고 혁신적',
+                    '열정적인 토론가',
+                    '빠른 문제 해결 능력'
+                ]
+            },
+            'INFJ': {
+                name: '옹호자',
+                description: '이상주의적이고 통찰력 있는 성격입니다. 깊은 공감 능력과 타인을 돕고자 하는 열망을 가지고 있습니다.',
+                traits: [
+                    '깊은 통찰력과 직관',
+                    '이상주의적이고 헌신적',
+                    '강한 공감 능력',
+                    '의미 있는 관계 추구'
+                ]
+            },
+            'INFP': {
+                name: '중재자',
+                description: '이상주의적이고 충성스러운 성격입니다. 자신의 가치관을 중시하며, 창의적이고 예술적 감각이 뛰어납니다.',
+                traits: [
+                    '강한 가치관과 신념',
+                    '창의적이고 상상력 풍부',
+                    '깊은 공감과 배려심',
+                    '진정성 있는 관계 추구'
+                ]
+            },
+            'ENFJ': {
+                name: '선도자',
+                description: '카리스마 있고 영감을 주는 리더입니다. 타인의 잠재력을 이끌어내고, 조화로운 관계를 만듭니다.',
+                traits: [
+                    '뛰어난 의사소통 능력',
+                    '타인을 이끄는 카리스마',
+                    '공감 능력과 배려심',
+                    '조직과 협력을 중시'
+                ]
+            },
+            'ENFP': {
+                name: '활동가',
+                description: '열정적이고 창의적인 자유로운 영혼입니다. 새로운 경험을 추구하며, 사람들과의 깊은 연결을 소중히 여깁니다.',
+                traits: [
+                    '열정적이고 활기찬',
+                    '창의적이고 상상력 풍부',
+                    '뛰어난 의사소통 능력',
+                    '새로운 가능성 탐구'
+                ]
+            },
+            'ISTJ': {
+                name: '현실주의자',
+                description: '실용적이고 책임감 강한 성격입니다. 체계적이고 신뢰할 수 있으며, 전통과 질서를 중시합니다.',
+                traits: [
+                    '높은 책임감과 신뢰성',
+                    '체계적이고 조직적',
+                    '실용적인 문제 해결',
+                    '전통과 안정성 중시'
+                ]
+            },
+            'ISFJ': {
+                name: '수호자',
+                description: '따뜻하고 헌신적인 보호자입니다. 타인을 돌보고, 안정적이고 조화로운 환경을 만듭니다.',
+                traits: [
+                    '헌신적이고 책임감 있음',
+                    '세심하고 배려심 깊음',
+                    '실용적이고 꼼꼼함',
+                    '조화와 안정 추구'
+                ]
+            },
+            'ESTJ': {
+                name: '경영자',
+                description: '실용적이고 체계적인 관리자입니다. 효율성을 중시하며, 조직과 질서를 만드는 데 능숙합니다.',
+                traits: [
+                    '뛰어난 조직 관리 능력',
+                    '실용적이고 효율적',
+                    '명확한 의사소통',
+                    '책임감 있고 신뢰할 수 있음'
+                ]
+            },
+            'ESFJ': {
+                name: '집정관',
+                description: '사교적이고 배려심 많은 성격입니다. 조화로운 관계를 중시하며, 타인을 돕는 것을 즐깁니다.',
+                traits: [
+                    '뛰어난 사교성과 친화력',
+                    '배려심 깊고 헌신적',
+                    '협력과 조화 중시',
+                    '실용적이고 조직적'
+                ]
+            },
+            'ISTP': {
+                name: '장인',
+                description: '논리적이고 실용적인 문제 해결사입니다. 손재주가 뛰어나며, 독립적이고 융통성 있습니다.',
+                traits: [
+                    '뛰어난 문제 해결 능력',
+                    '실용적이고 효율적',
+                    '독립적이고 융통성 있음',
+                    '냉정하고 논리적'
+                ]
+            },
+            'ISFP': {
+                name: '모험가',
+                description: '조용하지만 친근한 예술가적 성격입니다. 심미안이 뛰어나며, 자유로운 영혼을 가지고 있습니다.',
+                traits: [
+                    '예술적 감각과 창의성',
+                    '부드럽고 따뜻한 성격',
+                    '자유로운 영혼',
+                    '현재를 즐기는 성향'
+                ]
+            },
+            'ESTP': {
+                name: '사업가',
+                description: '활동적이고 대담한 성격입니다. 현실적이고 즉각적인 결과를 중시하며, 모험을 즐깁니다.',
+                traits: [
+                    '활동적이고 에너지 넘침',
+                    '현실적이고 실용적',
+                    '빠른 의사결정',
+                    '모험과 도전 추구'
+                ]
+            },
+            'ESFP': {
+                name: '연예인',
+                description: '열정적이고 즐거운 엔터테이너입니다. 사람들과 어울리기를 좋아하며, 현재를 즐깁니다.',
+                traits: [
+                    '활발하고 사교적',
+                    '낙천적이고 긍정적',
+                    '뛰어난 의사소통 능력',
+                    '현재를 즐기는 성향'
+                ]
+            }
+        };
+
+        // 상태 관리
+        let currentQuestionIndex = 0;
+        let answers = [];
+        let scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+
+        // 테스트 시작
+        function startTest() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('questionScreen').style.display = 'block';
+            currentQuestionIndex = 0;
+            answers = [];
+            scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+            showQuestion();
+        }
+
+        // 질문 표시
+        function showQuestion() {
+            const question = questions[currentQuestionIndex];
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('totalQuestions').textContent = questions.length;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('questionText').textContent = question.question;
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = `
+                <button class="option-button" onclick="selectAnswer('A')">${question.optionA.text}</button>
+                <button class="option-button" onclick="selectAnswer('B')">${question.optionB.text}</button>
+            `;
+
+            // 이전 버튼 표시/숨김
+            const prevButton = document.getElementById('prevButton');
+            if (currentQuestionIndex === 0) {
+                prevButton.classList.add('hidden');
+            } else {
+                prevButton.classList.remove('hidden');
+            }
+        }
+
+        // 답변 선택
+        function selectAnswer(option) {
+            const question = questions[currentQuestionIndex];
+            const selectedOption = option === 'A' ? question.optionA : question.optionB;
+            
+            // 답변 저장
+            answers[currentQuestionIndex] = {
+                questionId: question.id,
+                dimension: question.dimension,
+                score: selectedOption.score
+            };
+
+            // 점수 업데이트
+            scores[selectedOption.score]++;
+
+            // 다음 질문으로 이동
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                setTimeout(() => {
+                    showQuestion();
+                }, 200);
+            } else {
+                // 모든 질문 완료 - 결과 표시
+                setTimeout(() => {
+                    showResult();
+                }, 200);
+            }
+        }
+
+        // 이전 질문
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                // 이전 답변 점수 제거
+                const prevAnswer = answers[currentQuestionIndex - 1];
+                if (prevAnswer) {
+                    scores[prevAnswer.score]--;
+                }
+                
+                currentQuestionIndex--;
+                showQuestion();
+            }
+        }
+
+        // 결과 계산 및 표시
+        function showResult() {
+            // MBTI 유형 계산
+            const mbtiType = 
+                (scores.E >= scores.I ? 'E' : 'I') +
+                (scores.S >= scores.N ? 'S' : 'N') +
+                (scores.T >= scores.F ? 'T' : 'F') +
+                (scores.J >= scores.P ? 'J' : 'P');
+
+            const typeInfo = mbtiDescriptions[mbtiType];
+
+            // 화면 전환
+            document.getElementById('questionScreen').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+
+            // 결과 표시
+            document.getElementById('mbtiType').textContent = mbtiType;
+            document.getElementById('typeName').textContent = typeInfo.name;
+
+            // 점수 표시
+            const scoresContainer = document.getElementById('scoresContainer');
+            const dimensions = [
+                { left: 'E', right: 'I', leftScore: scores.E, rightScore: scores.I },
+                { left: 'S', right: 'N', leftScore: scores.S, rightScore: scores.N },
+                { left: 'T', right: 'F', leftScore: scores.T, rightScore: scores.F },
+                { left: 'J', right: 'P', leftScore: scores.J, rightScore: scores.P }
+            ];
+
+            scoresContainer.innerHTML = dimensions.map(dim => {
+                const total = dim.leftScore + dim.rightScore;
+                const leftPercent = (dim.leftScore / total) * 100;
+                const rightPercent = (dim.rightScore / total) * 100;
+                const dominant = dim.leftScore >= dim.rightScore ? 'left' : 'right';
+
+                return `
+                    <div class="score-item">
+                        <div class="score-labels">
+                            <span style="font-weight: ${dim.leftScore >= dim.rightScore ? '700' : '400'}">${dim.left}</span>
+                            <span style="font-weight: ${dim.rightScore > dim.leftScore ? '700' : '400'}">${dim.right}</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-bar-fill ${dominant}" style="width: ${dominant === 'left' ? leftPercent : rightPercent}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 설명 표시
+            const descriptionContainer = document.getElementById('descriptionContainer');
+            descriptionContainer.innerHTML = `
+                <h3>${typeInfo.name}의 특징</h3>
+                <p>${typeInfo.description}</p>
+                <ul>
+                    ${typeInfo.traits.map(trait => `<li>${trait}</li>`).join('')}
+                </ul>
+            `;
+        }
+
+        // 테스트 재시작
+        function restartTest() {
+            document.getElementById('resultScreen').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'block';
+            currentQuestionIndex = 0;
+            answers = [];
+            scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+        }
+    </script>
+</body>
+</html>
