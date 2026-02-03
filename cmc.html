@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>비트코인 가격</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 32px;
+        }
+
+        .crypto-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 12px;
+            padding: 30px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .crypto-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .crypto-name {
+            font-size: 24px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .crypto-symbol {
+            font-size: 16px;
+            opacity: 0.9;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .crypto-price {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .crypto-change {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .positive {
+            color: #4ade80;
+        }
+
+        .negative {
+            color: #ff6b6b;
+        }
+
+        .crypto-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .refresh-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .refresh-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .refresh-button:active {
+            transform: translateY(0);
+        }
+
+        .refresh-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 18px;
+            color: #666;
+        }
+
+        .error {
+            text-align: center;
+            padding: 20px;
+            background: #fee;
+            color: #c33;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .last-updated {
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+
+        .spinner {
+            border: 3px solid rgba(102, 126, 234, 0.3);
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 비트코인 실시간 가격</h1>
+        
+        <div id="content">
+            <div class="loading">
+                <div class="spinner"></div>
+                데이터를 불러오는 중...
+            </div>
+        </div>
+
+        <button class="refresh-button" id="refreshBtn">🔄 새로고침</button>
+        
+        <div class="last-updated" id="lastUpdated"></div>
+    </div>
+
+    <script>
+        // CoinGecko API 사용 (무료, CORS 제한 없음, 서버 불필요)
+        const API_URL = 'https://api.coingecko.com/api/v3/coins/bitcoin?localization=false&tickers=false&community_data=false&developer_data=false';
+        
+        const refreshBtn = document.getElementById('refreshBtn');
+        const content = document.getElementById('content');
+        const lastUpdated = document.getElementById('lastUpdated');
+
+        function formatNumber(num) {
+            return new Intl.NumberFormat('ko-KR', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(num);
+        }
+
+        function formatPercent(num) {
+            const sign = num >= 0 ? '+' : '';
+            return `${sign}${num.toFixed(2)}%`;
+        }
+
+        function formatLargeNumber(num) {
+            if (num >= 1e12) {
+                return `$${(num / 1e12).toFixed(2)}T`;
+            } else if (num >= 1e9) {
+                return `$${(num / 1e9).toFixed(2)}B`;
+            } else if (num >= 1e6) {
+                return `$${(num / 1e6).toFixed(2)}M`;
+            }
+            return formatNumber(num);
+        }
+
+        async function fetchBitcoinPrice() {
+            try {
+                refreshBtn.disabled = true;
+                content.innerHTML = '<div class="loading"><div class="spinner"></div>데이터를 불러오는 중...</div>';
+
+                // CoinGecko API 호출 (서버 불필요!)
+                const response = await fetch(API_URL, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API 오류: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                // CoinGecko API 데이터 구조에 맞게 변환
+                const price = data.market_data.current_price.usd;
+                const change24h = data.market_data.price_change_percentage_24h;
+                const change1h = data.market_data.price_change_percentage_1h_in_currency?.usd || 0;
+                const change7d = data.market_data.price_change_percentage_7d;
+                const marketCap = data.market_data.market_cap.usd;
+                const volume24h = data.market_data.total_volume.usd;
+
+                // UI 업데이트
+                const changeClass = change24h >= 0 ? 'positive' : 'negative';
+                const changeSymbol = change24h >= 0 ? '▲' : '▼';
+
+                content.innerHTML = `
+                    <div class="crypto-card">
+                        <div class="crypto-header">
+                            <div class="crypto-name">
+                                Bitcoin
+                                <span class="crypto-symbol">BTC</span>
+                            </div>
+                        </div>
+                        
+                        <div class="crypto-price">
+                            ${formatNumber(price)}
+                        </div>
+                        
+                        <div class="crypto-change ${changeClass}">
+                            <span>${changeSymbol}</span>
+                            <span>${formatPercent(change24h)}</span>
+                            <span style="font-size: 14px; opacity: 0.8;">(24시간)</span>
+                        </div>
+                        
+                        <div class="crypto-details">
+                            <div class="detail-item">
+                                <div class="detail-label">시가총액</div>
+                                <div class="detail-value">${formatLargeNumber(marketCap)}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">24시간 거래량</div>
+                                <div class="detail-value">${formatLargeNumber(volume24h)}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">1시간 변동</div>
+                                <div class="detail-value ${change1h >= 0 ? 'positive' : 'negative'}">
+                                    ${formatPercent(change1h)}
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">7일 변동</div>
+                                <div class="detail-value ${change7d >= 0 ? 'positive' : 'negative'}">
+                                    ${formatPercent(change7d)}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                const updateTime = new Date(data.last_updated).toLocaleString('ko-KR');
+                lastUpdated.textContent = `마지막 업데이트: ${updateTime}`;
+
+            } catch (error) {
+                console.error('Error:', error);
+                content.innerHTML = `
+                    <div class="error">
+                        ⚠️ 데이터를 불러올 수 없습니다.<br>
+                        ${error.message}<br><br>
+                        <small>인터넷 연결을 확인하세요.</small>
+                    </div>
+                `;
+                lastUpdated.textContent = '';
+            } finally {
+                refreshBtn.disabled = false;
+            }
+        }
+
+        // 이벤트 리스너
+        refreshBtn.addEventListener('click', fetchBitcoinPrice);
+
+        // 페이지 로드 시 자동 실행
+        fetchBitcoinPrice();
+
+        // 30초마다 자동 갱신
+        setInterval(fetchBitcoinPrice, 30000);
+    </script>
+</body>
+</html>

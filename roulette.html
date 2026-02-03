@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>돌림판</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            display: flex;
+            gap: 30px;
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .wheel-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            margin-bottom: 30px;
+        }
+
+        #wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid #333;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+            transform-origin: center center;
+        }
+
+        .wheel-segment {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 50%;
+            height: 50%;
+            transform-origin: 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 16px;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            overflow: visible;
+        }
+
+        .wheel-segment span {
+            position: absolute;
+            left: 30%;
+            top: 10px;
+            transform-origin: 0 0;
+            white-space: nowrap;
+            font-size: 14px;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 40px solid #ff4444;
+            z-index: 10;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+
+        .start-button {
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .start-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .start-button:active {
+            transform: translateY(0);
+        }
+
+        .start-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .input-section {
+            flex: 0 0 350px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-section h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 24px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 12px;
+            font-size: 15px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .add-button {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .add-button:hover {
+            background: #5568d3;
+        }
+
+        .name-list {
+            flex: 1;
+            overflow-y: auto;
+            border: 2px solid #eee;
+            border-radius: 6px;
+            padding: 10px;
+            min-height: 300px;
+            max-height: 400px;
+        }
+
+        .name-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            background: #f8f9fa;
+            transition: transform 0.2s;
+        }
+
+        .name-item:hover {
+            transform: translateX(5px);
+        }
+
+        .name-item-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin-right: 12px;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .name-item-text {
+            flex: 1;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .delete-button {
+            padding: 6px 12px;
+            background: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s;
+        }
+
+        .delete-button:hover {
+            background: #cc0000;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+            font-size: 14px;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spinning {
+            animation: spin 0.1s linear infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="wheel-section">
+            <div class="wheel-container">
+                <div class="pointer"></div>
+                <div id="wheel"></div>
+            </div>
+            <button class="start-button" id="startButton">시작</button>
+        </div>
+
+        <div class="input-section">
+            <h2>이름 추가</h2>
+            <div class="input-group">
+                <input type="text" id="nameInput" placeholder="이름을 입력하세요">
+                <button class="add-button" id="addButton">추가</button>
+            </div>
+            <div class="name-list" id="nameList">
+                <div class="empty-message">이름을 추가해주세요</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const names = [];
+        const colors = [
+            '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8',
+            '#F7DC6F', '#BB8FCE', '#85C1E2', '#F8B739', '#52BE80',
+            '#EC7063', '#5DADE2', '#58D68D', '#F4D03F', '#AF7AC5',
+            '#F1948A', '#7FB3D3', '#82E0AA', '#F9E79F', '#C39BD3'
+        ];
+        let colorIndex = 0;
+        let isSpinning = false;
+        let currentRotation = 0;
+
+        const nameInput = document.getElementById('nameInput');
+        const addButton = document.getElementById('addButton');
+        const startButton = document.getElementById('startButton');
+        const nameList = document.getElementById('nameList');
+        const wheel = document.getElementById('wheel');
+
+        // 이름 추가
+        function addName() {
+            const name = nameInput.value.trim();
+            if (name === '') {
+                alert('이름을 입력해주세요.');
+                return;
+            }
+            if (names.includes(name)) {
+                alert('이미 추가된 이름입니다.');
+                return;
+            }
+
+            names.push(name);
+            nameInput.value = '';
+            updateNameList();
+            updateWheel();
+        }
+
+        // 이름 삭제
+        function deleteName(index) {
+            names.splice(index, 1);
+            updateNameList();
+            updateWheel();
+        }
+
+        // 이름 목록 업데이트
+        function updateNameList() {
+            if (names.length === 0) {
+                nameList.innerHTML = '<div class="empty-message">이름을 추가해주세요</div>';
+                return;
+            }
+
+            nameList.innerHTML = names.map((name, index) => {
+                const color = colors[index % colors.length];
+                return `
+                    <div class="name-item">
+                        <div class="name-item-color" style="background-color: ${color}"></div>
+                        <div class="name-item-text">${name}</div>
+                        <button class="delete-button" onclick="deleteName(${index})">삭제</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 돌림판 업데이트
+        function updateWheel() {
+            if (names.length === 0) {
+                wheel.innerHTML = '';
+                wheel.style.transform = 'rotate(0deg)';
+                currentRotation = 0;
+                return;
+            }
+
+            const segmentAngle = 360 / names.length;
+            const centerX = 50;
+            const centerY = 50;
+            const radius = 50;
+            
+            // SVG를 사용하여 정확한 원형 파이 차트 생성
+            let svgPaths = '';
+            let segments = '';
+            
+            names.forEach((name, index) => {
+                const color = colors[index % colors.length];
+                const startAngle = (index * segmentAngle - 90) * Math.PI / 180;
+                const endAngle = ((index + 1) * segmentAngle - 90) * Math.PI / 180;
+                
+                const x1 = centerX + radius * Math.cos(startAngle);
+                const y1 = centerY + radius * Math.sin(startAngle);
+                const x2 = centerX + radius * Math.cos(endAngle);
+                const y2 = centerY + radius * Math.sin(endAngle);
+                
+                const largeArc = segmentAngle > 180 ? 1 : 0;
+                
+                const pathData = `M ${centerX} ${centerY} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z`;
+                
+                svgPaths += `<path d="${pathData}" fill="${color}" stroke="#333" stroke-width="2"/>`;
+                
+                // 텍스트 위치 계산 (각 세그먼트의 중앙)
+                const textAngle = (startAngle + endAngle) / 2;
+                const textRadius = radius * 0.6;
+                const textX = centerX + textRadius * Math.cos(textAngle);
+                const textY = centerY + textRadius * Math.sin(textAngle);
+                const textRotation = (textAngle * 180 / Math.PI);
+                
+                segments += `
+                    <text x="${textX}%" y="${textY}%" 
+                          font-size="14" 
+                          font-weight="600" 
+                          fill="white" 
+                          text-anchor="middle" 
+                          dominant-baseline="middle"
+                          transform="rotate(${textRotation > 90 && textRotation < 270 ? textRotation + 180 : textRotation}, ${textX}%, ${textY}%)"
+                          style="text-shadow: 1px 1px 2px rgba(0,0,0,0.8); pointer-events: none;">
+                        ${name}
+                    </text>
+                `;
+            });
+            
+            wheel.innerHTML = `
+                <svg viewBox="0 0 100 100" style="width: 100%; height: 100%;">
+                    ${svgPaths}
+                    ${segments}
+                </svg>
+            `;
+        }
+
+        // 돌림판 회전
+        function spinWheel() {
+            if (names.length < 2) {
+                alert('최소 2개 이상의 이름이 필요합니다.');
+                return;
+            }
+
+            if (isSpinning) return;
+
+            isSpinning = true;
+            startButton.disabled = true;
+
+            // 랜덤 각도 (4-6바퀴 + 랜덤)
+            const spins = 4 + Math.random() * 2; // 4-6바퀴
+            const randomAngle = Math.random() * 360;
+            const totalRotation = currentRotation + spins * 360 + randomAngle;
+
+            // 부드러운 감속을 위한 애니메이션 (3-5초)
+            const duration = 3000 + Math.random() * 2000;
+            const startTime = Date.now();
+            const startRotation = currentRotation;
+
+            function animate() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                
+                // easeOutCubic 함수로 부드러운 감속
+                const easeOut = 1 - Math.pow(1 - progress, 3);
+                
+                currentRotation = startRotation + (totalRotation - startRotation) * easeOut;
+                wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    // 회전 완료 - 정규화
+                    currentRotation = currentRotation % 360;
+                    if (currentRotation < 0) currentRotation += 360;
+                    wheel.style.transform = `rotate(${currentRotation}deg)`;
+                    
+                    // 포인터는 위쪽(0도)에 고정되어 있음
+                    // 돌림판이 currentRotation만큼 시계방향으로 회전했다면,
+                    // 포인터 위치에 있는 세그먼트를 찾기 위해 역계산
+                    const segmentAngle = 360 / names.length;
+                    
+                    // 세그먼트는 -90도부터 시작하므로, 포인터(0도)는 첫 세그먼트의 중앙 근처
+                    // 돌림판이 회전하지 않았을 때 포인터는 첫 세그먼트를 가리킴
+                    // 돌림판이 currentRotation만큼 회전했다면, 
+                    // 포인터가 가리키는 세그먼트는 (90 - currentRotation + segmentAngle/2) % 360 위치
+                    let pointerAngle = (90 - currentRotation + segmentAngle / 2) % 360;
+                    if (pointerAngle < 0) pointerAngle += 360;
+                    
+                    // 세그먼트 인덱스 계산
+                    let selectedIndex = Math.floor(pointerAngle / segmentAngle);
+                    if (selectedIndex >= names.length) selectedIndex = names.length - 1;
+                    const selectedName = names[selectedIndex];
+
+                    setTimeout(() => {
+                        alert(`🎉 당첨: ${selectedName}! 🎉`);
+                        isSpinning = false;
+                        startButton.disabled = false;
+                    }, 500);
+                }
+            }
+
+            animate();
+        }
+
+        // 이벤트 리스너
+        addButton.addEventListener('click', addName);
+        startButton.addEventListener('click', spinWheel);
+        
+        nameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                addName();
+            }
+        });
+
+        // 전역 함수로 삭제 함수 노출
+        window.deleteName = deleteName;
+    </script>
+</body>
+</html>
